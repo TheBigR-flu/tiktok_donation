@@ -18,7 +18,7 @@ const csv = toCSV(rows, "R_abc", "28292");
 for (const secret of ["should_not_appear", "private message", "friend", "7000000000000000001"]) {
   assert.ok(!csv.includes(secret), "leaked: " + secret);
 }
-assert.ok(csv.startsWith("rid,sid,video_id,watched_at\n"));
+assert.ok(csv.startsWith("rid,sid,video_id,watched_at,video_link\n"));
 assert.strictEqual(csv.trim().split("\n").length, 4);
 
 // Splitting: every part under the limit, each with a header, no rows lost or duplicated.
@@ -29,7 +29,7 @@ assert.ok(parts.length > 1, "should split");
 let total = 0;
 for (const p of parts) {
   assert.ok(Buffer.byteLength(p) <= 50000, "part too big");
-  assert.ok(p.startsWith("rid,sid,video_id,watched_at\n"));
+  assert.ok(p.startsWith("rid,sid,video_id,watched_at,video_link\n"));
   total += p.trim().split("\n").length - 1;
 }
 assert.strictEqual(total, 5000);

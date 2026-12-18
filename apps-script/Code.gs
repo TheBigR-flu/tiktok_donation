@@ -8,7 +8,7 @@
 // (the part after /folders/ in the folder's URL).
 const FOLDER_ID = "PASTE_FOLDER_ID_HERE";
 
-// Keep false until IRB approval. While false, only test IDs 00000–00999 are saved.
+// Keep false until IRB approval. While false, only test IDs 00000000–00000999 are saved.
 // Set to true (here AND in index.html) to open the study, then deploy a new version.
 const COLLECTION_OPEN = false;
 
@@ -42,8 +42,8 @@ function doPost(e) {
 function validate(d) {
   if (!d || typeof d !== "object") throw new Error("bad request");
   const sid = String(d.sid || "");
-  if (!/^\d{5}$/.test(sid)) throw new Error("bad study ID");
-  if (!COLLECTION_OPEN && !/^00\d{3}$/.test(sid)) throw new Error("study not open yet");
+  if (!/^\d{8}$/.test(sid)) throw new Error("bad study ID");
+  if (!COLLECTION_OPEN && !/^00000\d{3}$/.test(sid)) throw new Error("study not open yet");
   const rid = String(d.rid || "");
   if (rid && !/^R_[A-Za-z0-9]{10,20}$/.test(rid)) throw new Error("bad survey code");
   const part = Number(d.part), parts = Number(d.parts);
@@ -75,9 +75,13 @@ function raffleLink() {
   return RAFFLE_URL + (RAFFLE_URL.indexOf("?") < 0 ? "?" : "&") + "k=" + encodeURIComponent(RAFFLE_KEY);
 }
 
+// The link is rebuilt from the checked video ID (same format as TikTok's export),
+// so nothing else from the original link, like share-tracking codes, is ever stored.
+function videoLink(id) { return "https://www.tiktokv.com/share/video/" + id + "/"; }
+
 function toCSV(c) {
-  const lines = ["rid,sid,video_id,watched_at"];
-  c.rows.forEach(function (r) { lines.push([c.rid, c.sid, r[0], r[1]].join(",")); });
+  const lines = ["rid,sid,video_id,watched_at,video_link"];
+  c.rows.forEach(function (r) { lines.push([c.rid, c.sid, r[0], r[1], videoLink(r[0])].join(",")); });
   return lines.join("\n") + "\n";
 }
 
@@ -86,8 +90,15 @@ function reply(obj) {
 }
 
 // Lets you check the deployment by opening the URL in a browser.
+// Also reports whether the Drive folder and raffle link are set up correctly.
 function doGet() {
-  return reply({ ok: true, status: "receiver running", collectionOpen: COLLECTION_OPEN });
+  let folder;
+  try { folder = "ok: " + DriveApp.getFolderById(FOLDER_ID).getName(); }
+  catch (err) { folder = "PROBLEM: can't open folder ID \"" + FOLDER_ID + "\" (" + (err.message || err) + ")"; }
+  return reply({
+    ok: true, status: "receiver running", collectionOpen: COLLECTION_OPEN, folder: folder,
+    raffle: raffleLink() ? "ok" : "PROBLEM: RAFFLE_URL not set",
+  });
 }
 
 // For local testing only (ignored by Apps Script).

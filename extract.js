@@ -106,21 +106,24 @@
     return rows;
   }
 
+  // Same link format as the receiver (apps-script/Code.gs).
+  function videoLink(id) { return "https://www.tiktokv.com/share/video/" + id + "/"; }
+
   function toCSV(rows, rid, sid) {
     const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-    const lines = ["rid,sid,video_id,watched_at"];
-    for (const r of rows) lines.push([rid, sid, r.video_id, r.watched_at].map(esc).join(","));
+    const lines = ["rid,sid,video_id,watched_at,video_link"];
+    for (const r of rows) lines.push([rid, sid, r.video_id, r.watched_at, videoLink(r.video_id)].map(esc).join(","));
     return lines.join("\n") + "\n";
   }
 
   // Split rows into CSV parts, each under maxBytes, each with its own header.
   function toCSVParts(rows, rid, sid, maxBytes) {
-    const header = "rid,sid,video_id,watched_at\n";
+    const header = "rid,sid,video_id,watched_at,video_link\n";
     const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
     const parts = [];
     let cur = header, curBytes = header.length;
     for (const r of rows) {
-      const line = [rid, sid, r.video_id, r.watched_at].map(esc).join(",") + "\n";
+      const line = [rid, sid, r.video_id, r.watched_at, videoLink(r.video_id)].map(esc).join(",") + "\n";
       if (curBytes + line.length > maxBytes && cur !== header) {
         parts.push(cur); cur = header; curBytes = header.length;
       }

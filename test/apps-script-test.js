@@ -9,14 +9,14 @@ function load(open) {
 }
 assert.ok(src.includes("const COLLECTION_OPEN = false;"), "shipped receiver must start closed");
 const closed = load(false);
-assert.throws(() => closed.validate({ sid: "28292", rid: "", part: 1, parts: 1, rows: [["7234567890123456789", "2026-10-02 20:15:03"]] }), /not open/);
-assert.doesNotThrow(() => closed.validate({ sid: "00042", rid: "", part: 1, parts: 1, rows: [["7234567890123456789", "2026-10-02 20:15:03"]] }));
+assert.throws(() => closed.validate({ sid: "28292017", rid: "", part: 1, parts: 1, rows: [["7234567890123456789", "2026-10-02 20:15:03"]] }), /not open/);
+assert.doesNotThrow(() => closed.validate({ sid: "00000042", rid: "", part: 1, parts: 1, rows: [["7234567890123456789", "2026-10-02 20:15:03"]] }));
 const { validate, toCSV } = load(true);
 
-const good = { sid: "28292", rid: "R_7nvWYtkNlm2RBF4", part: 1, parts: 1,
+const good = { sid: "28292017", rid: "R_7nvWYtkNlm2RBF4", part: 1, parts: 1,
   rows: [["7234567890123456789", "2026-10-02 20:15:03"]] };
 const c = validate(good);
-assert.strictEqual(toCSV(c), "rid,sid,video_id,watched_at\nR_7nvWYtkNlm2RBF4,28292,7234567890123456789,2026-10-02 20:15:03\n");
+assert.strictEqual(toCSV(c), "rid,sid,video_id,watched_at,video_link\nR_7nvWYtkNlm2RBF4,28292017,7234567890123456789,2026-10-02 20:15:03,https://www.tiktokv.com/share/video/7234567890123456789/\n");
 assert.doesNotThrow(() => validate({ ...good, rid: "" }));
 
 const bad = [

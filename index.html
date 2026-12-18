@@ -40,7 +40,7 @@
 <main>
   <h1>Donate your TikTok watch history</h1>
   <p class="sub">Algorithmic Attitudes study · Park Hill School District</p>
-  <p id="closed-banner" class="warn hidden" role="status"><b>This study is not open yet.</b> Donations will open after review by the Park Hill Science Fair IRB. Only test IDs (00000–00999) work right now.</p>
+  <p id="closed-banner" class="warn hidden" role="status"><b>This study is not open yet.</b> Donations will open after review by the Park Hill Science Fair IRB. Only test IDs (00000000–00000999) work right now.</p>
 
   <section>
     <h2>Your study ID</h2>
@@ -49,8 +49,8 @@
       <p class="muted">Screenshot this or write it down. It's the only way to have your data removed later. Bookmark this page so you can come back.</p>
     </div>
     <div id="id-missing" class="hidden">
-      <p>Enter the 5-digit study ID from the end of your survey:</p>
-      <input type="text" id="sid-input" inputmode="numeric" autocomplete="off" aria-label="5-digit study ID">
+      <p>Enter the 8-digit study ID from the end of your survey:</p>
+      <input type="text" id="sid-input" inputmode="numeric" autocomplete="off" aria-label="8-digit study ID">
     </div>
   </section>
 
@@ -117,31 +117,32 @@
 <script src="extract.js"></script>
 <script>
   // ---- Settings: fill these in before launch ----
-  const SEND_URL = "https://script.google.com/macros/s/AKfycbzrGfTGQwEOx5Pt83qlzUOUqklTFgX8n04ACprcWNInMgx06PUnz03wz8Zr2lojeQnR/exec"; // Apps Script web app URL
+  const SEND_URL = "https://script.google.com/macros/s/AKfycbxLZOMnFzSzpSE-Dk8Uae64jXlysaLCQygtaowkaDLZjz32uKe-o-x3ZhdEI8ZT0fNl/exec"; // Apps Script web app URL
   // The raffle link isn't stored here. The receiver hands it back only after the data is saved,
   // so the raffle can't be reached without donating (see apps-script/Code.gs).
-  // Keep false until IRB approval. While false, only test IDs 00000–00999 can send.
+  // Keep false until IRB approval. While false, only test IDs 00000000–00000999 can send.
   // Set to true (here AND in apps-script/Code.gs) to open the study.
   const COLLECTION_OPEN = false;
+  const ID_LEN = 8; // study IDs are 8 digits (Qualtrics: ${rand://int/10000000:99999999})
   const ROWS_PER_REQUEST = 50000;
   // -----------------------------------------------
 
   const params = new URLSearchParams(location.search);
   const ridRaw = params.get("rid") || "";
   const rid = /^R_[A-Za-z0-9]{10,20}$/.test(ridRaw) ? ridRaw : "";
-  let sid = (params.get("sid") || "").replace(/\D/g, "").slice(0, 5);
+  let sid = (params.get("sid") || "").replace(/\D/g, "").slice(0, ID_LEN);
   let rows = [], removed = new Set(), reviewBuilt = false, sending = false;
   // If sending stops partway, the next tap continues from the part that failed,
   // so parts already saved aren't saved twice. Reset whenever what would be sent changes.
   let resume = null;
   const $ = (id) => document.getElementById(id);
-  const isTestId = (id) => /^00\d{3}$/.test(id);
+  const isTestId = (id) => /^00000\d{3}$/.test(id);
   if (!COLLECTION_OPEN) $("closed-banner").classList.remove("hidden");
 
-  if (sid.length === 5) { $("sid-display").textContent = sid; $("id-known").classList.remove("hidden"); }
+  if (sid.length === ID_LEN) { $("sid-display").textContent = sid; $("id-known").classList.remove("hidden"); }
   else { $("id-missing").classList.remove("hidden"); }
   $("sid-input").addEventListener("input", (e) => {
-    e.target.value = e.target.value.replace(/\D/g, "").slice(0, 5);
+    e.target.value = e.target.value.replace(/\D/g, "").slice(0, ID_LEN);
     sid = e.target.value; resume = null; updateSend();
   });
 
@@ -236,9 +237,9 @@
 
   function updateSend() {
     const n = rows.length - removed.size;
-    const blocked = !COLLECTION_OPEN && sid.length === 5 && !isTestId(sid);
-    $("send").disabled = sending || sid.length !== 5 || n === 0 || blocked;
-    $("send-note").textContent = sid.length !== 5 ? "Enter your 5-digit study ID first."
+    const blocked = !COLLECTION_OPEN && sid.length === ID_LEN && !isTestId(sid);
+    $("send").disabled = sending || sid.length !== ID_LEN || n === 0 || blocked;
+    $("send-note").textContent = sid.length !== ID_LEN ? "Enter your 8-digit study ID first."
       : blocked ? "The study isn't open yet, so nothing can be sent. Please come back after it opens."
       : n === 0 ? "All videos were removed, so there's nothing to send." : "";
     $("send-note").className = "muted";

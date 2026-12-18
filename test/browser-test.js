@@ -103,8 +103,8 @@ async function mockReceiver(page, state) {
     }
 
     // 1. Happy path: ID from link, JSON file, send without reviewing.
-    await page.goto("http://localhost:8765/?rid=R_7nvWYtkNlm2RBF4&sid=28292");
-    check(vp.name + ": study ID shown from link", (await page.textContent("#sid-display")) === "28292");
+    await page.goto("http://localhost:8765/?rid=R_7nvWYtkNlm2RBF4&sid=28292017");
+    check(vp.name + ": study ID shown from link", (await page.textContent("#sid-display")) === "28292017");
     check(vp.name + ": send step hidden before file", !(await page.isVisible("#step-send")));
     await page.setInputFiles("#file", sample);
     await page.waitForSelector("#step-send:not(.hidden)");
@@ -116,7 +116,7 @@ async function mockReceiver(page, state) {
     check(vp.name + ": one request sent", state.calls === 1);
     check(vp.name + ": sent as text/plain (no CORS preflight)", state.contentTypes[0].startsWith("text/plain"));
     const f = state.files[0] || "";
-    check(vp.name + ": receiver saved 3 rows with sid and rid", f.trim().split("\n").length === 4 && f.includes("R_7nvWYtkNlm2RBF4,28292,"));
+    check(vp.name + ": receiver saved 3 rows with sid and rid", f.trim().split("\n").length === 4 && f.includes("R_7nvWYtkNlm2RBF4,28292017,"));
     check(vp.name + ": no private data sent", !/should_not_appear|private message|7000000000000000001/.test(f));
     check(vp.name + ": earlier steps hidden after send", !(await page.isVisible("#step-select")));
     const raffleHref = await page.getAttribute("#raffle-link", "href");
@@ -128,7 +128,7 @@ async function mockReceiver(page, state) {
 
     // 2. Review and remove a row, then send.
     state.files = []; state.calls = 0;
-    await page.goto("http://localhost:8765/?rid=R_7nvWYtkNlm2RBF4&sid=28292");
+    await page.goto("http://localhost:8765/?rid=R_7nvWYtkNlm2RBF4&sid=28292017");
     await page.setInputFiles("#file", sample);
     await page.waitForSelector("#step-send:not(.hidden)");
     await page.click("#toggle-review");
@@ -148,16 +148,16 @@ async function mockReceiver(page, state) {
     await page.waitForSelector("#step-send:not(.hidden)");
     check(vp.name + ": ZIP → 3 videos", (await page.textContent("#count")) === "3");
     check(vp.name + ": send blocked without ID", await page.isDisabled("#send"));
-    await page.fill("#sid-input", "12-345");
-    check(vp.name + ": ID box keeps digits", (await page.inputValue("#sid-input")) === "12345");
+    await page.fill("#sid-input", "1234-5678");
+    check(vp.name + ": ID box keeps digits", (await page.inputValue("#sid-input")) === "12345678");
     await page.click("#send");
     await page.waitForSelector("#done:not(.hidden)");
-    check(vp.name + ": bad rid dropped, sid kept", state.files[0].includes(",12345,") && !state.files[0].includes("script"));
+    check(vp.name + ": bad rid dropped, sid kept", state.files[0].includes(",12345678,") && !state.files[0].includes("script"));
 
     // 3b. TXT export: zip and single file, DMs and searches never sent.
     for (const [label, file] of [["TXT zip", txtZipPath], ["single TXT", txtSingle]]) {
       Object.assign(state, { calls: 0, files: [] });
-      await page.goto("http://localhost:8765/?sid=28292");
+      await page.goto("http://localhost:8765/?sid=28292017");
       await page.setInputFiles("#file", file);
       await page.waitForSelector("#step-send:not(.hidden)");
       check(vp.name + ": " + label + " → 3 videos", (await page.textContent("#count")) === "3");
@@ -167,14 +167,14 @@ async function mockReceiver(page, state) {
       check(vp.name + ": " + label + " sends same rows as JSON", sent.includes("7234567890123456789") && sent.includes("7300000000000000002") && sent.trim().split("\n").length === 4);
       check(vp.name + ": " + label + " never sends DM link or search", !/7999999999999999999|should_not_appear|private message/.test(sent));
     }
-    await page.goto("http://localhost:8765/?sid=28292");
+    await page.goto("http://localhost:8765/?sid=28292017");
     await page.setInputFiles("#file", txtWrong);
     await page.waitForFunction(() => document.querySelector("#status").textContent.includes("isn't your watch history"));
     check(vp.name + ": non-history .txt rejected", !(await page.isVisible("#step-send")));
 
     // 4. Network fails once → automatic retry succeeds.
     Object.assign(state, { mode: "fail-once", calls: 0, files: [] });
-    await page.goto("http://localhost:8765/?sid=28292");
+    await page.goto("http://localhost:8765/?sid=28292017");
     await page.setInputFiles("#file", sample);
     await page.waitForSelector("#step-send:not(.hidden)");
     await page.click("#send");
@@ -183,7 +183,7 @@ async function mockReceiver(page, state) {
 
     // 5. Server down → clear error, Send re-enabled, file stays local.
     Object.assign(state, { mode: "fail-always", calls: 0, files: [] });
-    await page.goto("http://localhost:8765/?sid=28292");
+    await page.goto("http://localhost:8765/?sid=28292017");
     await page.setInputFiles("#file", sample);
     await page.waitForSelector("#step-send:not(.hidden)");
     await page.click("#send");
@@ -198,7 +198,7 @@ async function mockReceiver(page, state) {
 
     // 6. Heavy user: 200,000 videos, sent in chunks.
     Object.assign(state, { mode: "ok", calls: 0, files: [], replies: [] });
-    await page.goto("http://localhost:8765/?rid=R_7nvWYtkNlm2RBF4&sid=55555");
+    await page.goto("http://localhost:8765/?rid=R_7nvWYtkNlm2RBF4&sid=55555555");
     let t0 = Date.now();
     await page.setInputFiles("#file", bigPath);
     await page.waitForSelector("#step-send:not(.hidden)", { timeout: 60000 });
@@ -210,7 +210,7 @@ async function mockReceiver(page, state) {
     check(vp.name + ": 200k sent in 4 chunks, nothing lost", state.calls === 4 && saved === 200000, state.calls + " requests, " + saved + " rows, " + (Date.now() - t0) + " ms");
     // 6a. Part 3 of 4 keeps failing, student taps Send again → resumes at part 3, nothing saved twice.
     Object.assign(state, { mode: "fail-part3", calls: 0, files: [], replies: [] });
-    await page.goto("http://localhost:8765/?rid=R_7nvWYtkNlm2RBF4&sid=55555");
+    await page.goto("http://localhost:8765/?rid=R_7nvWYtkNlm2RBF4&sid=55555555");
     await page.setInputFiles("#file", bigPath);
     await page.waitForSelector("#step-send:not(.hidden)", { timeout: 60000 });
     await page.click("#send");
@@ -225,27 +225,27 @@ async function mockReceiver(page, state) {
 
     // 6b. Closed mode (as shipped): real IDs blocked, test IDs work, receiver also refuses.
     Object.assign(state, { mode: "ok", calls: 0, files: [], closed: true });
-    await page.goto("http://localhost:8765/closed.html?sid=28292");
+    await page.goto("http://localhost:8765/closed.html?sid=28292017");
     check(vp.name + ": closed banner shown", await page.isVisible("#closed-banner"));
     await page.setInputFiles("#file", sample);
     await page.waitForSelector("#step-send:not(.hidden)");
     check(vp.name + ": real ID blocked while closed", (await page.isDisabled("#send")) && (await page.textContent("#send-note")).includes("isn't open yet"));
     await page.screenshot({ path: path.join(OUT, vp.name + "_closed.png"), fullPage: true });
     check(vp.name + ": nothing sent while closed", state.calls === 0);
-    await page.goto("http://localhost:8765/closed.html?sid=00042");
+    await page.goto("http://localhost:8765/closed.html?sid=00000042");
     await page.setInputFiles("#file", sample);
     await page.waitForSelector("#step-send:not(.hidden)");
     await page.click("#send");
     await page.waitForSelector("#done:not(.hidden)");
-    check(vp.name + ": test ID 00042 sends while closed", state.files.length === 1 && state.files[0].includes(",00042,"));
-    const direct = await page.evaluate(async () => (await (await fetch("https://script.google.com/macros/s/X/exec", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ sid: "28292", rid: "", part: 1, parts: 1, rows: [["7234567890123456789", "2026-10-02 20:15:03"]] }) })).json()));
+    check(vp.name + ": test ID 00000042 sends while closed", state.files.length === 1 && state.files[0].includes(",00000042,"));
+    const direct = await page.evaluate(async () => (await (await fetch("https://script.google.com/macros/s/X/exec", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ sid: "28292017", rid: "", part: 1, parts: 1, rows: [["7234567890123456789", "2026-10-02 20:15:03"]] }) })).json()));
     check(vp.name + ": receiver refuses real ID while closed", direct.ok === false && /not open/.test(direct.error));
     state.closed = false;
-    await page.goto("http://localhost:8765/?sid=28292");
+    await page.goto("http://localhost:8765/?sid=28292017");
     check(vp.name + ": no banner when open", !(await page.isVisible("#closed-banner")));
 
     // 7. Bad and empty files.
-    await page.goto("http://localhost:8765/?sid=28292");
+    await page.goto("http://localhost:8765/?sid=28292017");
     await page.setInputFiles("#file", badPath);
     await page.waitForFunction(() => document.querySelector("#status").textContent.startsWith("Couldn't"));
     check(vp.name + ": bad file shows error", true);
