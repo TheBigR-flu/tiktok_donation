@@ -6,7 +6,7 @@
 
 // Paste the ID of your private Drive folder here
 // (the part after /folders/ in the folder's URL).
-const FOLDER_ID = "PASTE_FOLDER_ID_HERE";
+const FOLDER_ID = 1tknINblPchkb2YlvvKn92U9A5OnRcRKs;
 
 // Keep false until IRB approval. While false, only test IDs 00000000–00000999 are saved.
 // Set to true (here AND in index.html) to open the study, then deploy a new version.
@@ -15,8 +15,8 @@ const COLLECTION_OPEN = false;
 // Raffle. The page gets this link ONLY after the last part of a donation is saved,
 // so it never appears in the public GitHub code. The key is the same for everyone
 // (it proves "donated", not who). Keep the real values here, not in the repo.
-const RAFFLE_URL = "PASTE_RAFFLE_LINK_HERE";
-const RAFFLE_KEY = "PASTE_RAFFLE_KEY_HERE";
+const RAFFLE_URL = https://qualtricsxm3c6l7g6nw.qualtrics.com/jfe/form/SV_80NczuQNRfhkcd0;
+const RAFFLE_KEY = ka1kWnLxMCxb;
 
 const MAX_ROWS = 60000;   // per request; the page sends in chunks
 // Same rules as extract.js on the page.
